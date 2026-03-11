@@ -10,7 +10,7 @@ dotnet add package TestApi.Client
 
 ## Quick Start
 
-Register the client in your `Program.cs`:
+Register the clients in your `Program.cs`:
 
 ```csharp
 builder.Services.AddTestApiClient(options =>
@@ -25,23 +25,33 @@ builder.Services.AddTestApiClient(options =>
 });
 ```
 
-Then inject `ITestApiClient` wherever you need it:
+Then inject the specific client you need:
 
 ```csharp
-public class MyService(ITestApiClient client)
+public class UserService(IUsersClient usersClient)
 {
     public async Task<User> GetUserAsync(string id)
-        => await client.Users.GetByIdAsync(id);
+        => await usersClient.GetByIdAsync(id);
+}
 
+public class OrderService(IOrdersClient ordersClient)
+{
     public async Task<IReadOnlyList<Order>> GetOrdersAsync()
-        => await client.Orders.GetAllAsync();
+        => await ordersClient.GetAllAsync();
 }
 ```
+
+## Available Clients
+
+| Interface | Description |
+|---|---|
+| `IUsersClient` | CRUD operations on Users |
+| `IOrdersClient` | CRUD operations on Orders |
 
 ## Features
 
 - **Dependency Injection** — first-class support via `IServiceCollection`
-- **Typed HTTP client** — uses `IHttpClientFactory` for proper `HttpClient` lifecycle management
+- **Individual typed HTTP clients** — each endpoint group gets its own `HttpClient` via `IHttpClientFactory`
 - **Extensible authentication** — ships with OAuth2 client credentials; add your own via `IAuthenticationProvider`
 - **Automatic token management** — tokens are cached and refreshed before expiry
 - **Structured error handling** — API errors are parsed into `TestApiException` with status code and error details

@@ -2,21 +2,23 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using TestApi.Client.Authentication;
 using TestApi.Client.Configuration;
+using TestApi.Client.Endpoints;
 
 namespace TestApi.Client.Extensions;
 
 /// <summary>
-/// Extension methods for registering the TestApi client with the DI container.
+/// Extension methods for registering the TestApi clients with the DI container.
 /// </summary>
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers <see cref="ITestApiClient"/> and its dependencies with the service collection.
+    /// Registers all TestApi clients (<see cref="IUsersClient"/>, <see cref="IOrdersClient"/>)
+    /// and their dependencies with the service collection.
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <param name="configure">A delegate to configure <see cref="TestApiClientOptions"/>.</param>
-    /// <returns>The <see cref="IHttpClientBuilder"/> for further configuration (e.g., adding resilience policies).</returns>
-    public static IHttpClientBuilder AddTestApiClient(
+    /// <returns>The service collection for chaining.</returns>
+    public static IServiceCollection AddTestApiClient(
         this IServiceCollection services,
         Action<TestApiClientOptions> configure)
     {
@@ -43,14 +45,20 @@ public static class ServiceCollectionExtensions
 
         services.AddTransient<AuthenticationHandler>();
 
-        var httpClientBuilder = services
-            .AddHttpClient<ITestApiClient, TestApiClient>((sp, client) =>
-            {
-                var options = sp.GetRequiredService<IOptions<TestApiClientOptions>>();
-                client.BaseAddress = new Uri(options.Value.BaseUrl);
-            })
+        services
+            .AddHttpClient<IUsersClient, UsersClient>(ConfigureHttpClient)
             .AddHttpMessageHandler<AuthenticationHandler>();
 
-        return httpClientBuilder;
+        services
+            .AddHttpClient<IOrdersClient, OrdersClient>(ConfigureHttpClient)
+            .AddHttpMessageHandler<AuthenticationHandler>();
+
+        return services;
+    }
+
+    private static void ConfigureHttpClient(IServiceProvider sp, HttpClient client)
+    {
+        var options = sp.GetRequiredService<IOptions<TestApiClientOptions>>();
+        client.BaseAddress = new Uri(options.Value.BaseUrl);
     }
 }

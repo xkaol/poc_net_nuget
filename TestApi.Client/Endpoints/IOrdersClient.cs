@@ -3,9 +3,9 @@ using TestApi.Client.Models;
 namespace TestApi.Client.Endpoints;
 
 /// <summary>
-/// Operations for the Orders resource.
+/// Client for the Orders resource of the Test API.
 /// </summary>
-public interface IOrdersEndpoint
+public interface IOrdersClient
 {
     /// <summary>
     /// Retrieves all orders.

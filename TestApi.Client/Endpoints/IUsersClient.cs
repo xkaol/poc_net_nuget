@@ -3,9 +3,9 @@ using TestApi.Client.Models;
 namespace TestApi.Client.Endpoints;
 
 /// <summary>
-/// Operations for the Users resource.
+/// Client for the Users resource of the Test API.
 /// </summary>
-public interface IUsersEndpoint
+public interface IUsersClient
 {
     /// <summary>
     /// Retrieves all users.
